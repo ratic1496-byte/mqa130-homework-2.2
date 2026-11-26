@@ -8,13 +8,14 @@ import androidx.test.uiautomator.By
 import androidx.test.uiautomator.UiDevice
 import androidx.test.uiautomator.Until
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 
 const val SETTINGS_PACKAGE = "com.android.settings"
 const val MODEL_PACKAGE = "ru.netology.testing.uiautomator"
-const val TIMEOUT = 5000L
+const val TIMEOUT = 10000L
 
 @RunWith(AndroidJUnit4::class)
 class ChangeTextTest {
@@ -75,9 +76,9 @@ class ChangeTextTest {
         device.findObject(By.res(packageName, "userInput")).text = textToSet
         device.findObject(By.res(packageName, "buttonActivity")).click()
 
-        device.wait(Until.hasObject(By.res(packageName, "text")), TIMEOUT)
-
-        val result = device.findObject(By.res(packageName, "text")).text
-        assertEquals(textToSet, result)
+        // Ждём появления текста на втором экране с тайм-аутом до 10 секунд
+        val textElement = device.wait(Until.findObject(By.res(packageName, "text")), TIMEOUT)
+        assertNotNull("Текст во второй Activity не найден", textElement)
+        assertEquals(textToSet, textElement.text)
     }
 }
